@@ -1,0 +1,64 @@
+```{r}
+37*6 /116
+39*6 / 116
+40*6 / 116
+
+(0-1.91)^2 / 1.91
+(0-2.02)^2 / 2.02
+(6-2.07)^2 / 2.07
+```
+
+```{r}
+library(tidyverse)
+
+csv_pfad <- "C:/Users/n_sey/OneDrive/Dokumente/Furkan Schule/5AHWIT/PMM/PMM-Repo/betriebsdaten.csv"
+
+daten <- read_csv(csv_pfad) |>
+  mutate(iok = if_else(
+    is.na(masse_mm), NA_character_,
+    if_else(abs(masse_mm - 10) > 0.15, "ausserhalb", "in_Toleranz")
+  ))
+
+tab <- table(daten$maschine, daten$iok)
+tab <- table(daten$maschine, daten$iok)
+tab
+```
+
+```{r}
+chisq.test(tab)$statistic
+```
+
+```{r}
+(37-35.0862)^2/35.0862
+(39-36.9828)^2/36.9828
+(34-37.9310)^2/37.9310
+```
+
+```{r}
+
+1.913793 + 2.017241 + 7.461304 + 0.1043895 + 0.1100267 + 0.4073913
+```
+
+```{r}
+chisq.test(tab)$statistic
+```
+
+```{r}
+chisq.test(tab)$p.value
+fisher.test(tab)$p.value
+```
+
+```{r}
+quoten <- daten |> filter(!is.na(masse_mm)) |>
+  group_by(maschine) |>
+  summarise(n = n(), aus = sum(iok == "ausserhalb"),
+            .groups = "drop") |>
+  mutate(in_toleranz = n - aus)
+
+lapply(split(quoten, quoten$maschine), function(q) {
+  suppressWarnings(
+    chisq.test(c(q$in_toleranz, q$aus), p = c(0.9, 0.1)))
+})
+```
+
+\
