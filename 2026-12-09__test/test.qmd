@@ -1,20 +1,40 @@
-# Praxistest PMM — 5AHWIT — 9. Dezember 2026 (Nachbearbeitung)
+---
+title: "Praxistest PMM — 5AHWIT — 9. Dezember 2026"
+author: "Furkan"
+date: "2026-12-09"
+format: html
+---
 
 ## Aufgabe 1 — Teiglinge in der Bäckerei in R
-- Projekt `2026-12-09__test.Rproj` und Skript `analyse.R` angelegt.
-- `daten/teiglinge.csv` mit `read_csv2()` eingelesen (Semikolon-Trennzeichen, Dezimalkomma).
-- Spalte `is_ok` mit Sollgewicht 80 g und Toleranz ± 1,5 g erstellt (`NA` bleibt `NA`).
-- Ergebnis: `X-squared = 13.331, df = 3, p-value = 0.003973`.
+
+```{r}
+#| message: false
+library(tidyverse)
+
+daten <- read_csv2("daten/teiglinge.csv")
+
+daten <- daten |>
+  mutate(is_ok = if_else(is.na(gewicht_g), NA,
+                if_else(abs(gewicht_g - 80) > 1.5,
+                        "ausserhalb", "in_Toleranz")))
+
+tab <- table(daten$linie, daten$is_ok)
+tab
+chisq.test(tab)
+```
+
+Ergebnis: `X-squared = 13.331, df = 3, p-value = 0.003973`.
 
 ## Aufgabe 2 — Dieselbe Auswertung in Excel
-- Vollständig in `baeckerei.xlsx` mit Formeln berechnet (Summen, Erwartet, Abweichung, Zellbeiträge, `X² = 13,33`, `df = 3`, `p-Wert = 0,0040`).
+
+Vollständig in `baeckerei.xlsx` mit Formeln berechnet (Summen, Erwartet, Abweichung, Zellbeiträge, `X² = 13,33`, `df = 3`, `p-Wert = 0,0040`).
 
 ## Aufgabe 3 — Zusammenhang von X², df und p-Wert
 
-- **3a:** Die drei p-Werte sind **0,00026** (`df = 1`), **0,0040** (`df = 3`) und **0,038** (`df = 6`). Sie unterscheiden sich, weil der p-Wert immer aus `X²` **und** `df` gemeinsam entsteht. `df` legt den Maßstab fest: bei mehr Freiheitsgraden muss `X²` größer sein, um denselben p-Wert zu erreichen.
+- **3a:** Die drei p-Werte sind **0,00026** (`df = 1`), **0,0040** (`df = 3`) und **0,038** (`df = 6`). Der p-Wert entsteht immer aus `X²` und `df` gemeinsam. `df` legt den Maßstab fest: bei mehr Freiheitsgraden muss `X²` größer sein, um denselben p-Wert zu erreichen.
 - **3b:** `X²` verdoppelt sich auf **26,66**. Die Anteile bleiben gleich und die Linien unterscheiden sich nicht stärker als vorher – nur die Fallzahl ist gewachsen.
 - **3c:** `X² = 2,1` liegt unter dem Grenzwert `7,81` für `df = 3`, der p-Wert ist also größer als 0,05 (ca. 0,55). $H_0$ wird beibehalten: Es gibt keinen Beleg dafür, dass die vier Linien unterschiedlich viele Teiglinge außerhalb der Toleranz liefern (damit ist aber nicht bewiesen, dass sie gleich gut sind).
-- **3d:** Nein. Erstens gehen bei den Studierenden rund 362.000 Fälle in den Test ein (in der Bäckerei nur 392) – `X²` wächst mit der Fallzahl. Zweitens hat die Tabelle 60 Zellen statt 8, und über mehr Zellen wird summiert. Wie stark der Zusammenhang ist, zeigt `X²` allein nicht.
+- **3d:** Nein. Bei den Studierenden gehen rund 362.000 Fälle in den Test ein (in der Bäckerei nur 392) – `X²` wächst mit der Fallzahl. Außerdem hat die Tabelle 60 Zellen statt 8, und über mehr Zellen wird summiert. Wie stark der Zusammenhang ist, zeigt `X²` allein nicht.
 
 ## Aufgabe 4 — Studierendendaten ausführen und interpretieren (`studierende.R`)
 
